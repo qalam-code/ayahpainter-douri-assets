@@ -1,5 +1,7 @@
 # Scripts de génération
 
+Ces scripts servent pour les deux riwayat. Le PDF Hafs (« Qur'an — Hafs (Hafs from Asim) — Complete Mushaf », pdf.quran.ws) se traite comme le Douri, avec `build_boxes_from_markers.py` à la place de `build_boxes.py`.
+
 Ces scripts reproduisent les images de la release et le fichier `ayah_boxes_douri.json` de l'application à partir de deux sources :
 
 - `quran-douri-mushaf.pdf` : « Qur'an — Douri (Al-Douri from Abu Amr) — Complete Mushaf », publié par pdf.quran.ws (605 pages, dont la couverture) ;
@@ -23,8 +25,13 @@ Lancer les commandes depuis le dossier `scripts/` :
 # 1. Rendu des 604 pages (144 dpi) et détection des marqueurs de fin de verset (~3 min avec 4 cœurs)
 python render_pages.py --pdf quran-douri-mushaf.pdf --out ../pages --markers ../markers.json --jobs 4
 
-# 2. Boîtes des versets calées sur les images, avec contrôle page par page
+# 2. Douri : boîtes QR-Vision calées sur les images, avec contrôle page par page
 python build_boxes.py --csv AyahBoxes.csv --pages ../pages --markers ../markers.json --out ../ayah_boxes_douri.json
+
+# 2 bis. Hafs (pas de CSV) : boîtes calculées à partir des marqueurs seuls
+#        hafs_counts.json = liste des 114 nombres de versets (7, 286, 200, …)
+python build_boxes_from_markers.py --pages ../pages_hafs --markers ../markers_hafs.json \
+    --counts hafs_counts.json --out ../ayah_boxes_hafs.json --surahs-out ../hafs_surah_map.json
 
 # 3. Archive de release, avec sa taille et son SHA-256
 python make_release.py --pages ../pages --out ../release/douri_pages_v1.zip
@@ -42,6 +49,7 @@ python overlay_check.py --json ../ayah_boxes_douri.json --pages ../pages --out .
 | `common.py` | Constantes : résolution, taille des images, calibration CSV vers images, seuils |
 | `render_pages.py` | PDF vers PNG en 4 niveaux de gris, et détection des marqueurs par corrélation de gabarit (OpenCV) |
 | `build_boxes.py` | CSV vers JSON : transformation, recalage sur les marqueurs, rognage, contrôles |
+| `build_boxes_from_markers.py` | Boîtes à partir des marqueurs seuls (Hafs). Contrôles : 6 236 marqueurs, 113 en-têtes de sourate, chaque sourate commence après son en-tête |
 | `make_release.py` | Zip déterministe (date et droits fixes) et empreinte SHA-256 |
 | `overlay_check.py` | Planche de contrôle avec les boîtes superposées |
 | `calibrate.py` | Mesure de l'interligne et du cadre de texte ; `--extract-template` régénère le gabarit |
