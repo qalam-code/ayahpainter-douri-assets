@@ -1,0 +1,9 @@
+# Fichiers générés ou sources non redistribuées
+release/
+pages/
+markers.json
+ayah_boxes_douri.json
+verif*.jpg
+*.pdf
+*.csv
+__pycache__/

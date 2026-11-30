@@ -1,0 +1,66 @@
+# Scripts de génération
+
+Ces scripts reproduisent les images de la release et le fichier `ayah_boxes_douri.json` de l'application à partir de deux sources :
+
+- `quran-douri-mushaf.pdf` : « Qur'an — Douri (Al-Douri from Abu Amr) — Complete Mushaf », publié par pdf.quran.ws (605 pages, dont la couverture) ;
+- `AyahBoxes.csv` : les boîtes de versets de QR-Vision (QuranResearch.org).
+
+Aucune de ces deux sources n'est incluse dans ce dépôt.
+
+## Prérequis
+
+- Python 3.9 ou plus récent : `pip install -r requirements.txt`
+- Poppler, pour la commande `pdftoppm` :
+  - Linux : `apt install poppler-utils`
+  - macOS : `brew install poppler`
+  - Windows : https://github.com/oschwartz10612/poppler-windows, puis ajouter `bin\` au PATH
+
+## Utilisation
+
+Lancer les commandes depuis le dossier `scripts/` :
+
+```bash
+# 1. Rendu des 604 pages (144 dpi) et détection des marqueurs de fin de verset (~3 min avec 4 cœurs)
+python render_pages.py --pdf quran-douri-mushaf.pdf --out ../pages --markers ../markers.json --jobs 4
+
+# 2. Boîtes des versets calées sur les images, avec contrôle page par page
+python build_boxes.py --csv AyahBoxes.csv --pages ../pages --markers ../markers.json --out ../ayah_boxes_douri.json
+
+# 3. Archive de release, avec sa taille et son SHA-256
+python make_release.py --pages ../pages --out ../release/douri_pages_v1.zip
+
+# Contrôle visuel (facultatif)
+python overlay_check.py --json ../ayah_boxes_douri.json --pages ../pages --out ../verif.jpg 1 2 3 150 604
+```
+
+`build_boxes.py` s'arrête avec une erreur si le nombre de marqueurs détectés sur une page diffère du nombre de versets que le CSV termine sur cette page.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `common.py` | Constantes : résolution, taille des images, calibration CSV vers images, seuils |
+| `render_pages.py` | PDF vers PNG en 4 niveaux de gris, et détection des marqueurs par corrélation de gabarit (OpenCV) |
+| `build_boxes.py` | CSV vers JSON : transformation, recalage sur les marqueurs, rognage, contrôles |
+| `make_release.py` | Zip déterministe (date et droits fixes) et empreinte SHA-256 |
+| `overlay_check.py` | Planche de contrôle avec les boîtes superposées |
+| `calibrate.py` | Mesure de l'interligne et du cadre de texte ; `--extract-template` régénère le gabarit |
+| `marker_template.png` | Gabarit du marqueur de fin de verset, découpé dans la page 3 |
+
+## Méthode
+
+1. **Rendu.** Chaque page du PDF est rendue à 144 dpi, soit 1800 × 2759 px, puis réduite à 4 niveaux de gris (environ 140 Ko par page).
+2. **Marqueurs.** Les cercles de fin de verset sont repérés par corrélation avec `marker_template.png`, au seuil de 0,55. Sur les pages 1 et 2, l'écriture est plus petite et le gabarit est réduit à 70 %. Résultat : 6 218 marqueurs, autant que de versets dans le CSV.
+3. **Calibration (pages 3 à 604).** Mesurée avec `calibrate.py` sur 16 pages :
+   - interligne de 167,4 px, contre 148 dans le CSV ;
+   - cadre de texte de 1523 px de large, contre 1410 ;
+   - le CSV décale les pages paires de 264 px (marge de reliure), alors que le PDF n'a pas de décalage.
+4. **Pages 1 et 2.** Les lignes sont centrées et de longueur variable : les boîtes sont reconstruites directement à partir des marqueurs.
+5. **Nettoyage.**
+   - Chaque frontière entre deux versets est placée sur le bord gauche du marqueur, qui appartient ainsi au verset qu'il termine.
+   - Les boîtes sont rognées sur l'encre réelle de leur ligne.
+   - Les fragments de moins de 12 px sont supprimés.
+
+## Reproductibilité
+
+Avec le même PDF et Poppler 24.x, les 604 PNG, le JSON et le zip sont identiques octet pour octet à ceux de la release v1.0.0 (SHA-256 du zip : `31a1c53b0ffad89a3e89032194297a18d8656851694e4f9822aeb7f126182ac5`). Une autre version de Poppler peut produire un antialiasing très légèrement différent, et donc d'autres empreintes, sans effet sur les coordonnées.
