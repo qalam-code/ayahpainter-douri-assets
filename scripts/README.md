@@ -1,5 +1,29 @@
 # Scripts de génération
 
+## Mushaf de Médine 1441 (celui de l'application)
+
+Source : le PDF « القرآن الكريم - المصحف الوسط » du complexe du roi Fahd (640 pages ; la page n du Mushaf est la page n + 3 du PDF). Une seule commande suffit :
+
+```bash
+python build_madinah_1441.py --pdf "القرآن_الكريم_-_المصحف_الوسط.pdf" --counts hafs_counts.json \
+    --out-pages ../pages --out-json ../ayah_boxes_hafs.json --surahs-out ../hafs_surah_map.json --jobs 4
+python make_release.py --pages ../pages --out ../release/hafs_madinah_v1.zip
+```
+
+`hafs_counts.json` est la liste des 114 nombres de versets en Hafs (7, 286, 200, …). Le script :
+
+- extrait l'image native de chaque page (1304 × 1816 px) et l'enregistre en PNG 32 couleurs ;
+- détecte les marqueurs de fin de verset avec `marker_template_1441.png`, à l'échelle la mieux adaptée à chaque page, car certaines pages ont des marqueurs environ 5 % plus petits ;
+- cale une grille de 15 lignes sur chaque page et reconnaît les lignes :
+  - un bandeau de sourate est très coloré ;
+  - une basmala est courte et sans marqueur ;
+  - pages 1 et 2 : les lignes sont lues dans le médaillon central ;
+- s'arrête en erreur si l'un des contrôles échoue : 6 236 marqueurs, 113 bandeaux, chaque sourate commence après son bandeau.
+
+L'étape la plus longue (environ 10 minutes sur 2 cœurs) est mise en cache dans `analysis_1441.json`. Supprimez ce fichier pour tout relancer.
+
+## Anciennes sources (non utilisées par l'application)
+
 Ces scripts servent pour les deux riwayat. Le PDF Hafs (« Qur'an — Hafs (Hafs from Asim) — Complete Mushaf », pdf.quran.ws) se traite comme le Douri, avec `build_boxes_from_markers.py` à la place de `build_boxes.py`.
 
 Ces scripts reproduisent les images de la release et le fichier `ayah_boxes_douri.json` de l'application à partir de deux sources :
@@ -50,6 +74,7 @@ python overlay_check.py --json ../ayah_boxes_douri.json --pages ../pages --out .
 | `render_pages.py` | PDF vers PNG en 4 niveaux de gris, et détection des marqueurs par corrélation de gabarit (OpenCV) |
 | `build_boxes.py` | CSV vers JSON : transformation, recalage sur les marqueurs, rognage, contrôles |
 | `build_boxes_from_markers.py` | Boîtes à partir des marqueurs seuls (Hafs). Contrôles : 6 236 marqueurs, 113 en-têtes de sourate, chaque sourate commence après son en-tête |
+| `build_madinah_1441.py`, `marker_template_1441.png` | Mushaf de Médine 1441 : pages et boîtes des versets (utilisé par l'application) |
 | `make_release.py` | Zip déterministe (date et droits fixes) et empreinte SHA-256 |
 | `overlay_check.py` | Planche de contrôle avec les boîtes superposées |
 | `calibrate.py` | Mesure de l'interligne et du cadre de texte ; `--extract-template` régénère le gabarit |
