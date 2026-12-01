@@ -1,9 +1,8 @@
-"""Version sobre des pages : la zone de texte seule, sans cadre ni enluminures.
+"""Version sobre des pages : la zone de texte seule, sans cadre, enluminures ni filet.
 
 À partir des sorties de build_madinah_1441.py (pages, analyse, boîtes) :
   - pages 3 à 604 : recadrage de la zone de texte, des 15 lignes jusqu'aux filets
-    du cadre, sans rééchantillonnage, posé sur une page blanche de taille fixe
-    entourée d'un simple filet ;
+    du cadre, sans rééchantillonnage, posé sur une page blanche de taille fixe ;
   - pages 1 et 2 : intérieur du médaillon seulement (l'enluminure autour est
     effacée), agrandi pour que l'écriture ait la même taille que sur les autres pages ;
   - coordonnées des versets transformées dans ce nouveau repère.
@@ -32,12 +31,14 @@ BORDER = (0, 100, 55)           # filet vert
 BORDER_INSET, BORDER_WIDTH = 8, 3
 
 
-def frame_page(img):
+def frame_page(img, border=False):
+    """Pose la zone de texte au centre d'une page blanche (sans filet par défaut)."""
     canvas = Image.new("RGB", (OUT_W, OUT_H), "white")
     canvas.paste(img, ((OUT_W - img.width) // 2, (OUT_H - img.height) // 2))
-    ImageDraw.Draw(canvas).rectangle(
-        [BORDER_INSET, BORDER_INSET, OUT_W - 1 - BORDER_INSET, OUT_H - 1 - BORDER_INSET],
-        outline=BORDER, width=BORDER_WIDTH)
+    if border:
+        ImageDraw.Draw(canvas).rectangle(
+            [BORDER_INSET, BORDER_INSET, OUT_W - 1 - BORDER_INSET, OUT_H - 1 - BORDER_INSET],
+            outline=BORDER, width=BORDER_WIDTH)
     return canvas
 
 
