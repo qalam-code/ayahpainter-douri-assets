@@ -6,19 +6,22 @@ Ce dépôt héberge les pages du Mushaf téléchargées par l'application [AyahP
 
 | Fichier | Taille | SHA-256 | Utilisé par l'application |
 |---|---|---|---|
-| `hafs_madinah_v1.zip` | 112 340 983 octets | `cdbb5ba288270fde4728633a8ecaae181ca37be004c3040947361d1fd8c02ac6` | **oui** |
+| `hafs_sobre_v1.zip` | 51 470 605 octets | `b68cc3ec9f651328988dc0021b0c8196d38d8a7fbb9609fd539def7ee8ca378a` | **oui** |
+| `hafs_madinah_v1.zip` | 112 340 983 octets | `cdbb5ba288270fde4728633a8ecaae181ca37be004c3040947361d1fd8c02ac6` | non (pages complètes avec cadre) |
 | `hafs_pages_v1.zip` | 83 949 704 octets | `04a6104d640d2ebb0e6b640285497f27c3708666f9bd32889dd689e4980371dc` | non (ancienne version) |
 | `douri_pages_v1.zip` | 86 243 841 octets | `31a1c53b0ffad89a3e89032194297a18d8656851694e4f9822aeb7f126182ac5` | non (Douri, abandonné) |
 
-`hafs_madinah_v1.zip` contient le **Mushaf de Médine 1441 du complexe du roi Fahd** (« المصحف الوسط », riwaya Hafs ʿan ʿĀsim) :
+`hafs_sobre_v1.zip` contient la **version sobre** utilisée par l'application : la zone de texte de chaque page, sans cadre ni enluminures, sur une page blanche de 960 × 1500 px entourée d'un filet vert. L'écriture est le scan original, sans rééchantillonnage (`scripts/make_sober_pages.py`). Les pages 1 et 2 reprennent l'intérieur du médaillon, agrandi de 28 %. Les bandeaux de sourate et les marqueurs de verset sont conservés.
+
+`hafs_madinah_v1.zip` contient les pages complètes du **Mushaf de Médine 1441 du complexe du roi Fahd** (« المصحف الوسط », riwaya Hafs ʿan ʿĀsim) :
 
 - 604 pages en couleur, de `page_001.png` à `page_604.png`, avec cadre et enluminures ;
 - taille : 1304 × 1816 px, l'image native du PDF sans rééchantillonnage ;
 - format : PNG 32 couleurs, visuellement identique à l'original, environ 180 Ko par page.
 
-Lien direct : `https://github.com/qalam-code/ayahpainter-douri-assets/releases/download/v1.0.0/hafs_madinah_v1.zip`
+Lien direct : `https://github.com/qalam-code/ayahpainter-douri-assets/releases/download/v1.0.0/hafs_sobre_v1.zip`
 
-Les coordonnées des versets (`assets/data/ayah_boxes_hafs.json`) sont fournies avec l'application. Elles sont exprimées dans le repère 1304 × 1816 de ces images.
+Les coordonnées des versets (`assets/data/ayah_boxes_hafs.json`) sont fournies avec l'application. Elles sont exprimées dans le repère 960 × 1500 des pages sobres.
 
 ## Méthode et contrôles
 

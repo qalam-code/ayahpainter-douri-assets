@@ -7,8 +7,12 @@ Source : le PDF « القرآن الكريم - المصحف الوسط » du com
 ```bash
 python build_madinah_1441.py --pdf "القرآن_الكريم_-_المصحف_الوسط.pdf" --counts hafs_counts.json \
     --out-pages ../pages --out-json ../ayah_boxes_hafs.json --surahs-out ../hafs_surah_map.json --jobs 4
-python make_release.py --pages ../pages --out ../release/hafs_madinah_v1.zip
+python make_sober_pages.py --pages ../pages --analysis analysis_1441.json \
+    --boxes ../ayah_boxes_hafs.json --out-pages ../pages_sobres --out-json ../ayah_boxes_hafs_sobre.json
+python make_release.py --pages ../pages_sobres --out ../release/hafs_sobre_v1.zip
 ```
+
+`make_sober_pages.py` produit la version sobre utilisée par l'application : la zone de texte seule, sur une page de 960 × 1500 px. Il transforme aussi les coordonnées des versets. `ayah_boxes_hafs_sobre.json` devient alors `assets/data/ayah_boxes_hafs.json` dans l'application.
 
 `hafs_counts.json` est la liste des 114 nombres de versets en Hafs (7, 286, 200, …). Le script :
 

@@ -8,3 +8,5 @@ verif*.jpg
 *.csv
 __pycache__/
 analysis_1441.json
+pages_sobres/
+ayah_boxes_hafs_sobre.json*
